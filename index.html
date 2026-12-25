@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevNinja Services Dashboard</title>
+  <meta name="description" content="github.com/devninjadev 공개 저장소 20개의 메타데이터, 언어 분포 및 라이선스 준수 현황을 한눈에 살펴보는 정적 대시보드입니다." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">DN</span>
+        <div>
+          <h1>DevNinja Services Dashboard</h1>
+          <p class="subtitle">
+            <a href="https://github.com/devninjadev" target="_blank" rel="noopener noreferrer">github.com/devninjadev</a>
+            공개 저장소 메타데이터 및 라이선스 현황
+          </p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="https://github.com/ohhyeongeun/devninja-services-dashboard" target="_blank" rel="noopener noreferrer">
+          대시보드 저장소
+        </a>
+        <button id="themeToggle" class="btn btn-outline" type="button" aria-label="테마 전환">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">다크 모드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="notice-banner" role="note" aria-label="저작권 및 라이선스 안내">
+      <strong>저작권 및 라이선스 준수 안내:</strong>
+      본 대시보드는 GitHub 공개 API 메타데이터(저장소명, 설명, 언어, 스타/포크 수, 업데이트 일시, 루트 라이선스 여부)와 원 저장소 링크만 표시합니다.
+      루트 라이선스 파일이 없는 16개 저장소에서는 <strong>어떠한 소스 코드도 복제하거나 포함하지 않았습니다.</strong>
+      대시보드 자체의 HTML/CSS/JS 코드는 <a href="LICENSE">MIT License</a>로 배포됩니다.
+    </section>
+
+    <section class="stats-grid" aria-label="요약 통계">
+      <article class="stat-card">
+        <span class="stat-label">전체 공개 저장소</span>
+        <strong class="stat-value" id="statTotal">20</strong>
+        <span class="stat-sub">원본 19 · 포크 1</span>
+      </article>
+      <article class="stat-card stat-bsd">
+        <span class="stat-label">BSD-3-Clause</span>
+        <strong class="stat-value" id="statBsd">3</strong>
+        <span class="stat-sub">포크 1개 포함</span>
+      </article>
+      <article class="stat-card stat-apache">
+        <span class="stat-label">Apache-2.0</span>
+        <strong class="stat-value" id="statApache">1</strong>
+        <span class="stat-sub">루트 LICENSE 확인</span>
+      </article>
+      <article class="stat-card stat-none">
+        <span class="stat-label">라이선스 미지정</span>
+        <strong class="stat-value" id="statNone">16</strong>
+        <span class="stat-sub">메타데이터·링크만 표시</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">GitHub Pages 활성</span>
+        <strong class="stat-value" id="statPages">2</strong>
+        <span class="stat-sub">FinancialReport · iTrix</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">총 스타 / 포크</span>
+        <strong class="stat-value" id="statEngagement">8 / 3</strong>
+        <span class="stat-sub">기준일 2026-12-25</span>
+      </article>
+    </section>
+
+    <section class="panel" aria-label="언어 분포 필터">
+      <div class="panel-header">
+        <h2>언어 분포 <span class="panel-hint">(클릭하여 필터)</span></h2>
+        <button id="clearLangBtn" class="btn-link" type="button" hidden>언어 필터 해제</button>
+      </div>
+      <div class="lang-bar" id="langBar" role="presentation"></div>
+      <div class="lang-chips" id="langChips" role="group" aria-label="프로그래밍 언어 필터"></div>
+    </section>
+
+    <section class="controls-bar" aria-label="검색 및 필터 도구">
+      <div class="search-wrap">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="저장소명, 설명, 토픽, 언어 검색..."
+          aria-label="저장소 검색"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="license-filters" id="licenseFilters" role="group" aria-label="라이선스 필터">
+        <button type="button" class="filter-btn active" data-license="all">전체</button>
+        <button type="button" class="filter-btn" data-license="BSD-3-Clause">BSD-3-Clause</button>
+        <button type="button" class="filter-btn" data-license="Apache-2.0">Apache-2.0</button>
+        <button type="button" class="filter-btn" data-license="NONE">라이선스 미지정</button>
+      </div>
+
+      <div class="toolbar-right">
+        <label class="sr-only" for="sortSelect">정렬 기준</label>
+        <select id="sortSelect" aria-label="정렬 기준">
+          <option value="pushed_desc">최근 푸시순</option>
+          <option value="name_asc">이름순 (A-Z)</option>
+          <option value="stars_desc">스타 많은순</option>
+          <option value="size_desc">저장소 용량순</option>
+          <option value="created_desc">최근 생성순</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="보기 방식 전환">
+          <button id="viewCardBtn" type="button" class="view-btn active" aria-pressed="true">카드</button>
+          <button id="viewTableBtn" type="button" class="view-btn" aria-pressed="false">테이블</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-meta" aria-live="polite">
+      <span id="resultsCount">총 20개 저장소 표시 중</span>
+      <button id="resetAllBtn" class="btn-link" type="button" hidden>모든 필터 초기화</button>
+    </section>
+
+    <section id="repoContainer" aria-label="저장소 목록"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        데이터 출처: <a href="https://github.com/devninjadev" target="_blank" rel="noopener noreferrer">github.com/devninjadev</a>
+        공개 저장소 (스냅샷: 2026-12-25)
+      </p>
+      <p>
+        대시보드 코드: © 2026 ohhyeongeun · <a href="LICENSE">MIT License</a> ·
+        각 저장소의 저작권 및 라이선스는 원작자에게 귀속됩니다.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
