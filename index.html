@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DevNinja Services Dashboard</title>
   <meta name="description" content="github.com/devninjadev 공개 저장소 20개의 메타데이터, 라이선스 현황, 라이브 웹 임베드(A그룹), Binance 실시간 시세 위젯(B그룹) 및 배포 가이드(C·D그룹)를 제공하는 정적 대시보드입니다." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://data-api.binance.vision; font-src 'self'; frame-src https://devninjadev.github.io https://itrix.co.kr; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -183,7 +185,8 @@
             title="FinancialReport 글로벌 시황 대시보드"
             src="https://devninjadev.github.io/FinancialReport/"
             loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            referrerpolicy="no-referrer"
           ></iframe>
         </div>
         <p class="embed-note">
@@ -220,7 +223,8 @@
             title="iTrix 공식 웹사이트"
             data-src="https://itrix.co.kr/"
             loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            referrerpolicy="no-referrer"
           ></iframe>
         </div>
       </article>
