@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DevNinja Services Dashboard</title>
-  <meta name="description" content="github.com/devninjadev 공개 저장소 20개의 메타데이터, 언어 분포 및 라이선스 준수 현황을 한눈에 살펴보는 정적 대시보드입니다." />
+  <meta name="description" content="github.com/devninjadev 공개 저장소 20개의 메타데이터, 라이선스 현황, 라이브 웹 임베드(A그룹), Binance 실시간 시세 위젯(B그룹) 및 배포 가이드(C·D그룹)를 제공하는 정적 대시보드입니다." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -16,7 +16,7 @@
           <h1>DevNinja Services Dashboard</h1>
           <p class="subtitle">
             <a href="https://github.com/devninjadev" target="_blank" rel="noopener noreferrer">github.com/devninjadev</a>
-            공개 저장소 메타데이터 및 라이선스 현황
+            공개 저장소 카탈로그 · 라이브 웹 연동 (Phase 1)
           </p>
         </div>
       </div>
@@ -30,99 +30,317 @@
         </button>
       </div>
     </div>
+
+    <nav class="tab-nav" aria-label="대시보드 주요 탭">
+      <div class="container tab-nav-inner" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="catalog">
+          전체 카탈로그 <span class="tab-pill">20</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="live-embed">
+          라이브 웹 (A그룹) <span class="tab-pill">2</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="binance">
+          Binance 실시간 시세 (B그룹) <span class="tab-pill">LIVE</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="guides">
+          배포·실행 가이드 (C·D그룹) <span class="tab-pill">17</span>
+        </button>
+      </div>
+    </nav>
   </header>
 
   <main class="container main-content">
     <section class="notice-banner" role="note" aria-label="저작권 및 라이선스 안내">
-      <strong>저작권 및 라이선스 준수 안내:</strong>
-      본 대시보드는 GitHub 공개 API 메타데이터(저장소명, 설명, 언어, 스타/포크 수, 업데이트 일시, 루트 라이선스 여부)와 원 저장소 링크만 표시합니다.
-      루트 라이선스 파일이 없는 16개 저장소에서는 <strong>어떠한 소스 코드도 복제하거나 포함하지 않았습니다.</strong>
-      대시보드 자체의 HTML/CSS/JS 코드는 <a href="LICENSE">MIT License</a>로 배포됩니다.
+      <strong>저작권·허가 및 보안 안내:</strong>
+      본 대시보드는 공개 메타데이터, 원 저장소의 공식 라이브 URL 임베드, 그리고 인증 없는 공개 REST API(`data-api.binance.vision`) 조회만 사용합니다.
+      원제작자(<a href="https://github.com/devninjadev" target="_blank" rel="noopener noreferrer">devninjadev</a>)의 출처를 명시하며, 루트 라이선스가 없는 저장소의 소스 코드를 대시보드에 복제하지 않았습니다.
+      프론트엔드 JS에는 어떠한 API 키·토큰도 포함되어 있지 않습니다. 대시보드 자체 코드는 <a href="LICENSE">MIT License</a>로 배포됩니다.
     </section>
 
-    <section class="stats-grid" aria-label="요약 통계">
-      <article class="stat-card">
-        <span class="stat-label">전체 공개 저장소</span>
-        <strong class="stat-value" id="statTotal">20</strong>
-        <span class="stat-sub">원본 19 · 포크 1</span>
-      </article>
-      <article class="stat-card stat-bsd">
-        <span class="stat-label">BSD-3-Clause</span>
-        <strong class="stat-value" id="statBsd">3</strong>
-        <span class="stat-sub">포크 1개 포함</span>
-      </article>
-      <article class="stat-card stat-apache">
-        <span class="stat-label">Apache-2.0</span>
-        <strong class="stat-value" id="statApache">1</strong>
-        <span class="stat-sub">루트 LICENSE 확인</span>
-      </article>
-      <article class="stat-card stat-none">
-        <span class="stat-label">라이선스 미지정</span>
-        <strong class="stat-value" id="statNone">16</strong>
-        <span class="stat-sub">메타데이터·링크만 표시</span>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">GitHub Pages 활성</span>
-        <strong class="stat-value" id="statPages">2</strong>
-        <span class="stat-sub">FinancialReport · iTrix</span>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">총 스타 / 포크</span>
-        <strong class="stat-value" id="statEngagement">8 / 3</strong>
-        <span class="stat-sub">기준일 2026-12-25</span>
-      </article>
-    </section>
+    <!-- TAB 1: CATALOG -->
+    <section id="tab-catalog" class="tab-panel active" role="tabpanel">
+      <section class="stats-grid" aria-label="요약 통계">
+        <article class="stat-card">
+          <span class="stat-label">전체 공개 저장소</span>
+          <strong class="stat-value" id="statTotal">20</strong>
+          <span class="stat-sub">원본 19 · 포크 1</span>
+        </article>
+        <article class="stat-card stat-bsd">
+          <span class="stat-label">BSD-3-Clause</span>
+          <strong class="stat-value" id="statBsd">3</strong>
+          <span class="stat-sub">포크 1개 포함</span>
+        </article>
+        <article class="stat-card stat-apache">
+          <span class="stat-label">Apache-2.0</span>
+          <strong class="stat-value" id="statApache">1</strong>
+          <span class="stat-sub">루트 LICENSE 확인</span>
+        </article>
+        <article class="stat-card stat-none">
+          <span class="stat-label">라이선스 미지정</span>
+          <strong class="stat-value" id="statNone">16</strong>
+          <span class="stat-sub">메타데이터·공식 링크 기준</span>
+        </article>
+        <article class="stat-card stat-tier">
+          <span class="stat-label">브라우저 즉시/위젯 가능</span>
+          <strong class="stat-value" id="statWebReady">3</strong>
+          <span class="stat-sub">A그룹 2 · B그룹 1</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">총 스타 / 포크</span>
+          <strong class="stat-value" id="statEngagement">8 / 3</strong>
+          <span class="stat-sub">기준일 2026-12-25</span>
+        </article>
+      </section>
 
-    <section class="panel" aria-label="언어 분포 필터">
-      <div class="panel-header">
-        <h2>언어 분포 <span class="panel-hint">(클릭하여 필터)</span></h2>
-        <button id="clearLangBtn" class="btn-link" type="button" hidden>언어 필터 해제</button>
-      </div>
-      <div class="lang-bar" id="langBar" role="presentation"></div>
-      <div class="lang-chips" id="langChips" role="group" aria-label="프로그래밍 언어 필터"></div>
-    </section>
-
-    <section class="controls-bar" aria-label="검색 및 필터 도구">
-      <div class="search-wrap">
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="저장소명, 설명, 토픽, 언어 검색..."
-          aria-label="저장소 검색"
-          autocomplete="off"
-        />
-      </div>
-
-      <div class="license-filters" id="licenseFilters" role="group" aria-label="라이선스 필터">
-        <button type="button" class="filter-btn active" data-license="all">전체</button>
-        <button type="button" class="filter-btn" data-license="BSD-3-Clause">BSD-3-Clause</button>
-        <button type="button" class="filter-btn" data-license="Apache-2.0">Apache-2.0</button>
-        <button type="button" class="filter-btn" data-license="NONE">라이선스 미지정</button>
-      </div>
-
-      <div class="toolbar-right">
-        <label class="sr-only" for="sortSelect">정렬 기준</label>
-        <select id="sortSelect" aria-label="정렬 기준">
-          <option value="pushed_desc">최근 푸시순</option>
-          <option value="name_asc">이름순 (A-Z)</option>
-          <option value="stars_desc">스타 많은순</option>
-          <option value="size_desc">저장소 용량순</option>
-          <option value="created_desc">최근 생성순</option>
-        </select>
-
-        <div class="view-toggle" role="group" aria-label="보기 방식 전환">
-          <button id="viewCardBtn" type="button" class="view-btn active" aria-pressed="true">카드</button>
-          <button id="viewTableBtn" type="button" class="view-btn" aria-pressed="false">테이블</button>
+      <section class="panel" aria-label="언어 분포 필터">
+        <div class="panel-header">
+          <h2>언어 분포 <span class="panel-hint">(클릭하여 필터)</span></h2>
+          <button id="clearLangBtn" class="btn-link" type="button" hidden>언어 필터 해제</button>
         </div>
+        <div class="lang-bar" id="langBar" role="presentation"></div>
+        <div class="lang-chips" id="langChips" role="group" aria-label="프로그래밍 언어 필터"></div>
+      </section>
+
+      <section class="controls-bar" aria-label="검색 및 필터 도구">
+        <div class="search-wrap">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="저장소명, 설명, 그룹(A/B/C/D), 토픽, 언어 검색..."
+            aria-label="저장소 검색"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="license-filters" id="licenseFilters" role="group" aria-label="라이선스 필터">
+          <button type="button" class="filter-btn active" data-license="all">전체</button>
+          <button type="button" class="filter-btn" data-license="BSD-3-Clause">BSD-3-Clause</button>
+          <button type="button" class="filter-btn" data-license="Apache-2.0">Apache-2.0</button>
+          <button type="button" class="filter-btn" data-license="NONE">라이선스 미지정</button>
+        </div>
+
+        <div class="tier-filters" id="tierFilters" role="group" aria-label="웹 구동 그룹 필터">
+          <button type="button" class="filter-btn active" data-tier="all">모든 그룹</button>
+          <button type="button" class="filter-btn" data-tier="A">A그룹 정적웹</button>
+          <button type="button" class="filter-btn" data-tier="B">B그룹 API위젯</button>
+          <button type="button" class="filter-btn" data-tier="C">C그룹 백엔드</button>
+          <button type="button" class="filter-btn" data-tier="D">D그룹 스킬</button>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="sr-only" for="sortSelect">정렬 기준</label>
+          <select id="sortSelect" aria-label="정렬 기준">
+            <option value="pushed_desc">최근 푸시순</option>
+            <option value="name_asc">이름순 (A-Z)</option>
+            <option value="stars_desc">스타 많은순</option>
+            <option value="size_desc">저장소 용량순</option>
+            <option value="created_desc">최근 생성순</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="보기 방식 전환">
+            <button id="viewCardBtn" type="button" class="view-btn active" aria-pressed="true">카드</button>
+            <button id="viewTableBtn" type="button" class="view-btn" aria-pressed="false">테이블</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-meta" aria-live="polite">
+        <span id="resultsCount">총 20개 저장소 표시 중</span>
+        <button id="resetAllBtn" class="btn-link" type="button" hidden>모든 필터 초기화</button>
+      </section>
+
+      <section id="repoContainer" aria-label="저장소 목록"></section>
+    </section>
+
+    <!-- TAB 2: LIVE EMBED (GROUP A) -->
+    <section id="tab-live-embed" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>A그룹 라이브 웹 임베드</h2>
+        <p>
+          원제작자의 공식 GitHub Pages / 배포 URL을 그대로 연결해 실행합니다.
+          별도 소스 코드 복제 없이 <code>github.com/devninjadev</code> 출처로 임베드하며, 보안 헤더로 iframe이 차단된 사이트는 새 창 열기로 즉시 이용할 수 있습니다.
+        </p>
       </div>
+
+      <article class="panel embed-card">
+        <div class="embed-header">
+          <div>
+            <h3>FinancialReport — NinjaAssist 글로벌 시황</h3>
+            <p class="embed-meta">
+              공식 라이브 URL:
+              <a href="https://devninjadev.github.io/FinancialReport/" target="_blank" rel="noopener noreferrer">devninjadev.github.io/FinancialReport/</a>
+              · 상태: <span class="status-dot status-ok"></span>HTTP 200 · iframe 임베드 허용
+            </p>
+          </div>
+          <div class="embed-actions">
+            <a class="btn btn-outline" href="https://github.com/devninjadev/FinancialReport" target="_blank" rel="noopener noreferrer">원본 저장소</a>
+            <a class="btn btn-primary" href="https://devninjadev.github.io/FinancialReport/" target="_blank" rel="noopener noreferrer">새 창에서 열기 ↗</a>
+          </div>
+        </div>
+        <div class="iframe-shell">
+          <iframe
+            id="financialReportFrame"
+            title="FinancialReport 글로벌 시황 대시보드"
+            src="https://devninjadev.github.io/FinancialReport/"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        <p class="embed-note">
+          화면이 표시되지 않을 경우 브라우저 확장 프로그램 또는 네트워크 정책 때문일 수 있습니다. 우측 상단 <strong>새 창에서 열기</strong> 버튼을 이용하세요.
+        </p>
+      </article>
+
+      <article class="panel embed-card">
+        <div class="embed-header">
+          <div>
+            <h3>iTrix — 정적 멀티페이지 웹 서비스</h3>
+            <p class="embed-meta">
+              공식 라이브 URL:
+              <a href="https://itrix.co.kr/" target="_blank" rel="noopener noreferrer">itrix.co.kr</a>
+              (<code>devninjadev.github.io/iTrix/</code> → 301 리디렉션)
+              · 상태: <span class="status-dot status-warn"></span>HTTP 200 · <code>X-Frame-Options: SAMEORIGIN</code>
+            </p>
+          </div>
+          <div class="embed-actions">
+            <button id="toggleItrixFrameBtn" class="btn btn-outline" type="button">iframe 시도 보기</button>
+            <a class="btn btn-outline" href="https://github.com/devninjadev/iTrix" target="_blank" rel="noopener noreferrer">원본 저장소</a>
+            <a class="btn btn-primary" href="https://itrix.co.kr/" target="_blank" rel="noopener noreferrer">새 창에서 열기 ↗</a>
+          </div>
+        </div>
+        <div class="frame-blocked-box" id="itrixNoticeBox">
+          <strong>교차 출처 iframe 차단 안내:</strong>
+          <code>https://itrix.co.kr/</code> 서버 응답 헤더에 <code>X-Frame-Options: SAMEORIGIN</code> 및
+          <code>Content-Security-Policy: frame-ancestors 'self'</code>가 설정되어 있어, 다른 도메인의 iframe 안에서는 브라우저가 보안상 표시를 차단합니다.
+          <strong>새 창에서 열기</strong> 버튼으로 공식 사이트를 바로 실행해 주세요.
+        </div>
+        <div class="iframe-shell" id="itrixFrameShell" hidden>
+          <iframe
+            id="itrixFrame"
+            title="iTrix 공식 웹사이트"
+            data-src="https://itrix.co.kr/"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </article>
     </section>
 
-    <section class="results-meta" aria-live="polite">
-      <span id="resultsCount">총 20개 저장소 표시 중</span>
-      <button id="resetAllBtn" class="btn-link" type="button" hidden>모든 필터 초기화</button>
+    <!-- TAB 3: BINANCE LIVE WIDGET (GROUP B) -->
+    <section id="tab-binance" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>Binance 실시간 시세 위젯 (B그룹)</h2>
+        <p>
+          <a href="https://github.com/devninjadev/BinancePluginForHermesAgent" target="_blank" rel="noopener noreferrer">BinancePluginForHermesAgent</a>의
+          공개 읽기 전용 REST API 개념(<code>data-api.binance.vision</code>, API 키·로그인·거래 권한 없음)을 브라우저 JavaScript로 구현한 라이브 위젯입니다.
+        </p>
+      </div>
+
+      <section class="panel">
+        <div class="binance-toolbar">
+          <div class="binance-controls">
+            <label for="binanceSymbol">종목</label>
+            <select id="binanceSymbol" aria-label="조회할 심볼 선택">
+              <option value="BTCUSDT">BTC/USDT</option>
+              <option value="ETHUSDT">ETH/USDT</option>
+              <option value="SOLUSDT">SOL/USDT</option>
+              <option value="BNBUSDT">BNB/USDT</option>
+              <option value="XRPUSDT">XRP/USDT</option>
+            </select>
+            <button id="binanceRefreshBtn" type="button" class="btn btn-primary">지금 새로고침</button>
+            <label class="auto-refresh-label">
+              <input id="binanceAutoRefresh" type="checkbox" />
+              <span>10초 자동 갱신</span>
+            </label>
+          </div>
+          <div class="binance-status" id="binanceStatus">대기 중</div>
+        </div>
+
+        <div id="binanceError" class="error-box" hidden></div>
+
+        <div class="stats-grid binance-kpis" id="binanceKpis">
+          <article class="stat-card">
+            <span class="stat-label">현재가</span>
+            <strong class="stat-value" id="bnPrice">—</strong>
+            <span class="stat-sub" id="bnSymbolSub">BTCUSDT</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">24시간 등락률</span>
+            <strong class="stat-value" id="bnChange">—</strong>
+            <span class="stat-sub" id="bnChangeAbs">24h 변동</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">24시간 고가 / 저가</span>
+            <strong class="stat-value bn-small-val" id="bnHighLow">—</strong>
+            <span class="stat-sub">USD 기준 (USDT)</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">24시간 거래대금</span>
+            <strong class="stat-value bn-small-val" id="bnQuoteVol">—</strong>
+            <span class="stat-sub" id="bnBaseVol">거래량</span>
+          </article>
+        </div>
+
+        <div class="binance-grid">
+          <div class="binance-subpanel">
+            <h3>호가창 (Order Book Top 8)</h3>
+            <div class="orderbook-grid">
+              <div>
+                <h4 class="ob-head ob-ask">매도 호가 (Asks)</h4>
+                <table class="mini-table">
+                  <thead>
+                    <tr><th>가격</th><th>수량</th></tr>
+                  </thead>
+                  <tbody id="bnAsksBody">
+                    <tr><td colspan="2" class="muted-cell">데이터 불러오는 중...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h4 class="ob-head ob-bid">매수 호가 (Bids)</h4>
+                <table class="mini-table">
+                  <thead>
+                    <tr><th>가격</th><th>수량</th></tr>
+                  </thead>
+                  <tbody id="bnBidsBody">
+                    <tr><td colspan="2" class="muted-cell">데이터 불러오는 중...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="binance-subpanel">
+            <h3>최근 체결 (Recent Trades)</h3>
+            <table class="mini-table">
+              <thead>
+                <tr><th>시각</th><th>체결가</th><th>수량</th><th>구분</th></tr>
+              </thead>
+              <tbody id="bnTradesBody">
+                <tr><td colspan="4" class="muted-cell">데이터 불러오는 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <section id="repoContainer" aria-label="저장소 목록"></section>
+    <!-- TAB 4: DEPLOYMENT GUIDES (GROUP C & D) -->
+    <section id="tab-guides" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>C그룹 백엔드 배포 설계 &amp; D그룹 에이전트 스킬 안내</h2>
+        <p>
+          정적 호스팅만으로 실행되지 않는 17개 저장소를 목적에 맞게 분류했습니다.
+          모든 비밀 키·토큰은 서버 환경변수로만 관리하며 본 프론트엔드에 저장하지 않습니다.
+        </p>
+      </div>
+
+      <h3 class="sub-heading">C그룹 — 경량 백엔드·데모 호스팅 설계도 (3개)</h3>
+      <div class="guide-grid" id="groupCGuides"></div>
+
+      <h3 class="sub-heading">D그룹 — 외부 호스트/토큰 필요 AI 에이전트 스킬·플러그인 (14개)</h3>
+      <div class="guide-grid" id="groupDGuides"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
