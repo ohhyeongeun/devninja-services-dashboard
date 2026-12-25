@@ -395,6 +395,14 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+function safeUrl(url) {
+  try {
+    const parsed = new URL(String(url || ""), location.href);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+  } catch (_) {}
+  return "#";
+}
+
 function formatDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -569,11 +577,11 @@ function renderCards(repos) {
         const forkBadge = repo.fork ? '<span class="badge badge-fork">Fork</span>' : "";
         const pagesBadge = repo.hasPages ? '<span class="badge badge-pages">Pages</span>' : "";
 
-        let extraAction = `<a class="card-link" href="${escapeHtml(repo.url)}" target="_blank" rel="noopener noreferrer">GitHub →</a>`;
+        let extraAction = `<a class="card-link" href="${escapeHtml(safeUrl(repo.url))}" target="_blank" rel="noopener noreferrer">GitHub →</a>`;
         if (repo.tier === "A" && repo.liveUrl) {
           extraAction = `<div style="display:flex;gap:0.65rem">
             <button type="button" class="btn-link js-open-tab" data-open-tab="live-embed">라이브 탭</button>
-            <a class="card-link" href="${escapeHtml(repo.liveUrl)}" target="_blank" rel="noopener noreferrer">새 창 ↗</a>
+            <a class="card-link" href="${escapeHtml(safeUrl(repo.liveUrl))}" target="_blank" rel="noopener noreferrer">새 창 ↗</a>
           </div>`;
         } else if (repo.tier === "B") {
           extraAction = `<button type="button" class="btn-link js-open-tab" data-open-tab="binance">실시간 위젯 열기 →</button>`;
@@ -589,7 +597,7 @@ function renderCards(repos) {
         return `<article class="repo-card">
           <div class="card-top">
             <h3 class="repo-title">
-              <a href="${escapeHtml(repo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.name)}</a>
+              <a href="${escapeHtml(safeUrl(repo.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.name)}</a>
             </h3>
             <div class="badge-group">
               ${getTierBadge(repo.tier)}
@@ -645,7 +653,7 @@ function renderTable(repos) {
 
             return `<tr>
               <td>
-                <strong><a href="${escapeHtml(repo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.name)}</a></strong>
+                <strong><a href="${escapeHtml(safeUrl(repo.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.name)}</a></strong>
                 ${flags ? `<span style="margin-left:0.3rem">${flags}</span>` : ""}
                 <div class="table-desc">${repo.description ? escapeHtml(repo.description) : "등록된 설명 없음"}</div>
               </td>
@@ -660,7 +668,7 @@ function renderTable(repos) {
               <td>★ ${repo.stars} / ⑂ ${repo.forks}</td>
               <td>${formatSize(repo.sizeKb)}</td>
               <td>${formatDate(repo.pushedAt)}</td>
-              <td><a href="${escapeHtml(repo.url)}" target="_blank" rel="noopener noreferrer">열기 →</a></td>
+              <td><a href="${escapeHtml(safeUrl(repo.url))}" target="_blank" rel="noopener noreferrer">열기 →</a></td>
             </tr>`;
           })
           .join("")}
@@ -721,7 +729,7 @@ function renderGuides() {
     .map(
       (r) => `<article class="guide-card">
         <div class="card-top">
-          <h3 class="repo-title"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a></h3>
+          <h3 class="repo-title"><a href="${escapeHtml(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a></h3>
           <div class="badge-group">${getTierBadge("C")}${getLicenseBadge(r.license)}</div>
         </div>
         <p class="repo-desc">${escapeHtml(r.description)}</p>
@@ -731,7 +739,7 @@ function renderGuides() {
         </ul>
         <div class="card-footer">
           <span>언어: ${escapeHtml(r.language)} · ${formatSize(r.sizeKb)}</span>
-          <a class="card-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">저장소 보기 →</a>
+          <a class="card-link" href="${escapeHtml(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer">저장소 보기 →</a>
         </div>
       </article>`
     )
@@ -741,7 +749,7 @@ function renderGuides() {
     .map(
       (r) => `<article class="guide-card">
         <div class="card-top">
-          <h3 class="repo-title"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a></h3>
+          <h3 class="repo-title"><a href="${escapeHtml(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a></h3>
           <div class="badge-group">${getTierBadge("D")}${getLicenseBadge(r.license)}${r.fork ? '<span class="badge badge-fork">Fork</span>' : ""}</div>
         </div>
         <p class="repo-desc">${escapeHtml(r.description)}</p>
@@ -749,7 +757,7 @@ function renderGuides() {
         <div class="meta-note"><strong>예시 프롬프트:</strong> ${escapeHtml(r.promptHint)}</div>
         <div class="card-footer">
           <span>최근 푸시: ${formatDate(r.pushedAt)}</span>
-          <a class="card-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">사용법 보기 →</a>
+          <a class="card-link" href="${escapeHtml(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer">사용법 보기 →</a>
         </div>
       </article>`
     )
@@ -814,14 +822,14 @@ async function loadBinanceData() {
     const asks = (depth.asks || []).slice(0, 8).reverse();
     document.getElementById("bnAsksBody").innerHTML = asks
       .map(
-        ([p, q]) => `<tr><td class="price-down">${formatNum(p, priceDigits)}</td><td>${formatNum(q, 4)}</td></tr>`
+        ([p, q]) => `<tr><td class="price-down">${escapeHtml(formatNum(p, priceDigits))}</td><td>${escapeHtml(formatNum(q, 4))}</td></tr>`
       )
       .join("");
 
     const bids = (depth.bids || []).slice(0, 8);
     document.getElementById("bnBidsBody").innerHTML = bids
       .map(
-        ([p, q]) => `<tr><td class="price-up">${formatNum(p, priceDigits)}</td><td>${formatNum(q, 4)}</td></tr>`
+        ([p, q]) => `<tr><td class="price-up">${escapeHtml(formatNum(p, priceDigits))}</td><td>${escapeHtml(formatNum(q, 4))}</td></tr>`
       )
       .join("");
 
@@ -832,7 +840,7 @@ async function loadBinanceData() {
         const time = new Date(t.time).toLocaleTimeString("ko-KR", { hour12: false });
         const side = t.isBuyerMaker ? "매도" : "매수";
         const cls = t.isBuyerMaker ? "price-down" : "price-up";
-        return `<tr><td>${time}</td><td class="${cls}">${formatNum(t.price, priceDigits)}</td><td>${formatNum(t.qty, 4)}</td><td class="${cls}">${side}</td></tr>`;
+        return `<tr><td>${escapeHtml(time)}</td><td class="${cls}">${escapeHtml(formatNum(t.price, priceDigits))}</td><td>${escapeHtml(formatNum(t.qty, 4))}</td><td class="${cls}">${escapeHtml(side)}</td></tr>`;
       })
       .join("");
 
@@ -852,7 +860,8 @@ function applyTheme(theme) {
 }
 
 function initTheme() {
-  const saved = localStorage.getItem("devninja-dashboard-theme");
+  let saved = null;
+  try { saved = localStorage.getItem("devninja-dashboard-theme"); } catch (_) {}
   const preferred =
     saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   applyTheme(preferred);
@@ -860,7 +869,7 @@ function initTheme() {
   document.getElementById("themeToggle").addEventListener("click", () => {
     const current = document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "dark" ? "light" : "dark";
-    localStorage.setItem("devninja-dashboard-theme", next);
+    try { localStorage.setItem("devninja-dashboard-theme", next); } catch (_) {}
     applyTheme(next);
   });
 }
